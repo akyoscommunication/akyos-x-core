@@ -43,12 +43,15 @@ function checkReachability($url): bool
 
 function concat_props($attrs, $var_string): string
 {
+    // Un champ ACF vide arrive ici en null ou false : aucun attribut, pas d'erreur fatale.
+    $attrs = is_array($attrs) ? $attrs : [];
+
     return array_reduce(array_keys($attrs), function ($carry, $key) use ($attrs, $var_string) {
         if (is_array($attrs[$key])) {
             $value = '$' . $var_string . '[\'' . $key . '\']';
             $key = ":$key";
         } else {
-            $value = htmlspecialchars($attrs[$key]);
+            $value = htmlspecialchars((string) $attrs[$key]);
         }
         return $carry . ' ' . $key . '="' . $value . '"';
     }, "");
@@ -56,6 +59,11 @@ function concat_props($attrs, $var_string): string
 
 function print_component($component, $attrs, $var_string): string
 {
+    // Champ vide (bloc tout juste inséré, page enregistrée sans titre) : on ne rend rien.
+    if (!is_array($attrs)) {
+        return '';
+    }
+
     return htmlspecialchars_decode(Blade::render("<x-$component" . concat_props($attrs, $var_string) . "></x-$component>", [$var_string => $attrs]));
 }
 
